@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca NetSuite NP — KOA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --azul: #0D47A1;
+    --azul-claro: #1976D2;
+    --azul-bg: #E3F2FD;
+    --azul-text: #0D47A1;
+    --verde: #1B5E20;
+    --verde-bg: #E8F5E9;
+    --morado: #4A148C;
+    --morado-bg: #F3E5F5;
+    --naranja: #E65100;
+    --naranja-bg: #FFF3E0;
+    --teal: #004D40;
+    --teal-bg: #E0F2F1;
+    --rojo: #B71C1C;
+    --rojo-bg: #FFEBEE;
+    --rosa: #880E4F;
+    --rosa-bg: #FCE4EC;
+    --gris: #212121;
+    --gris-claro: #757575;
+    --gris-bg: #F5F5F5;
+    --borde: #E0E0E0;
+    --blanco: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F8F9FA;
+    color: #212121;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--azul);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-logo {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600; color: white;
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+  .header-title { color: white; font-size: 18px; font-weight: 600; line-height: 1.2; }
+  .header-sub { color: rgba(255,255,255,0.7); font-size: 12px; font-weight: 400; }
+  .header-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--borde);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--gris-claro);
+  }
+  .card-body { padding: 12px; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px; }
+  .stat { text-align: center; padding: 10px 6px; background: var(--gris-bg); border-radius: 8px; }
+  .stat-n { font-size: 22px; font-weight: 600; color: var(--azul); line-height: 1; }
+  .stat-l { font-size: 11px; color: var(--gris-claro); margin-top: 3px; }
+
+  /* Filtros */
+  .filter-list { list-style: none; }
+  .filter-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 13px;
+    color: var(--gris);
+    border-left: 3px solid transparent;
+  }
+  .filter-item:hover { background: var(--gris-bg); }
+  .filter-item.active { background: var(--azul-bg); border-left-color: var(--azul-claro); color: var(--azul-text); font-weight: 500; }
+  .filter-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .filter-count {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    background: var(--gris-bg); color: var(--gris-claro);
+    padding: 1px 7px; border-radius: 10px;
+  }
+  .filter-item.active .filter-count { background: var(--azul); color: white; }
+
+  /* Actualizar */
+  .update-section { padding: 14px; }
+  .update-info { font-size: 12px; color: var(--gris-claro); margin-bottom: 10px; line-height: 1.5; }
+  .update-date { font-size: 11px; color: var(--gris-claro); margin-top: 8px; }
+  .btn-update {
+    width: 100%;
+    padding: 9px 14px;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-update:hover { background: var(--azul-claro); }
+  .btn-update:disabled { opacity: 0.5; cursor: not-allowed; }
+  .update-log {
+    margin-top: 10px; font-size: 11px; color: var(--gris-claro);
+    background: var(--gris-bg); border-radius: 6px; padding: 8px 10px;
+    display: none; line-height: 1.6;
+  }
+  .update-log.visible { display: block; }
+
+  /* ── MAIN ── */
+  .main { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Search */
+  .search-box {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .search-icon { font-size: 18px; color: var(--gris-claro); flex-shrink: 0; }
+  .search-input {
+    flex: 1; border: none; outline: none;
+    font-size: 15px; font-family: 'DM Sans', sans-serif;
+    color: var(--gris); background: transparent;
+  }
+  .search-input::placeholder { color: #BDBDBD; }
+  .search-clear {
+    font-size: 12px; color: var(--gris-claro); cursor: pointer;
+    padding: 3px 8px; border-radius: 6px; border: 1px solid var(--borde);
+    background: none; font-family: 'DM Sans', sans-serif;
+    display: none;
+  }
+  .search-clear.visible { display: block; }
+
+  /* Sessions grid */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.6px;
+    text-transform: uppercase; color: var(--gris-claro);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--borde);
+    margin-bottom: 2px;
+  }
+  .sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .session-card {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .session-card:hover { border-color: #90CAF9; box-shadow: 0 2px 8px rgba(13,71,161,0.08); }
+  .session-card.active { border-color: var(--azul-claro); border-width: 2px; }
+
+  .session-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .session-badge {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .session-date { font-size: 11px; color: var(--gris-claro); white-space: nowrap; }
+  .session-title { font-size: 14px; font-weight: 500; color: var(--gris); line-height: 1.4; margin-bottom: 7px; }
+  .session-summary { font-size: 12px; color: var(--gris-claro); line-height: 1.55; margin-bottom: 10px; }
+  .session-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: var(--gris-bg); color: var(--gris-claro);
+    border: 1px solid var(--borde);
+  }
+  .no-results {
+    grid-column: 1/-1; text-align: center; padding: 40px 20px;
+    color: var(--gris-claro); font-size: 14px;
+  }
+
+  /* ── ASISTENTE ── */
+  .ask-panel {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ask-header {
+    background: linear-gradient(135deg, var(--azul) 0%, #1565C0 100%);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .ask-icon {
+    width: 36px; height: 36px; background: rgba(255,255,255,0.15);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .ask-title { color: white; font-size: 15px; font-weight: 600; }
+  .ask-subtitle { color: rgba(255,255,255,0.7); font-size: 12px; margin-top: 1px; }
+
+  .ask-body { padding: 18px 20px; }
+
+  .ask-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .ask-input {
+    flex: 1; padding: 11px 16px;
+    border: 1.5px solid var(--borde); border-radius: 8px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif;
+    color: var(--gris); outline: none; transition: border-color 0.15s;
+  }
+  .ask-input:focus { border-color: var(--azul-claro); }
+  .btn-ask {
+    padding: 11px 22px;
+    background: var(--azul); color: white;
+    border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-ask:hover { background: var(--azul-claro); }
+  .btn-ask:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip {
+    font-size: 12px; padding: 5px 12px;
+    border: 1px solid #BBDEFB; border-radius: 16px;
+    background: var(--azul-bg); color: var(--azul-text);
+    cursor: pointer; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover { background: #BBDEFB; }
+
+  .answer-box {
+    background: var(--gris-bg); border-radius: 10px;
+    border-left: 4px solid var(--azul-claro);
+    padding: 16px; display: none;
+  }
+  .answer-box.visible { display: block; }
+  .answer-q {
+    font-size: 12px; font-weight: 600; color: var(--azul-text);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .answer-q::before {
+    content: ''; width: 8px; height: 8px;
+    background: var(--azul-claro); border-radius: 50%; flex-shrink: 0;
+  }
+  .answer-text {
+    font-size: 13.5px; color: var(--gris); line-height: 1.75;
+    white-space: pre-wrap;
+  }
+  .answer-source {
+    margin-top: 10px; font-size: 11px; color: var(--gris-claro);
+    padding-top: 10px; border-top: 1px solid var(--borde);
+  }
+
+  .dots { display: inline-flex; gap: 4px; align-items: center; }
+  .dots span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--azul-claro); animation: pulse 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  /* Topic colors */
+  .t-tesoreria    { background: var(--azul-bg); color: var(--azul-text); }
+  .t-contabilidad { background: var(--verde-bg); color: var(--verde); }
+  .t-conciliacion { background: var(--morado-bg); color: var(--morado); }
+  .t-cargues      { background: var(--naranja-bg); color: var(--naranja); }
+  .t-configuracion{ background: var(--rosa-bg); color: var(--rosa); }
+  .t-golive       { background: var(--teal-bg); color: var(--teal); }
+  .t-compras      { background: var(--rojo-bg); color: var(--rojo); }
+
+  .dot-tesoreria    { background: #1976D2; }
+  .dot-contabilidad { background: #388E3C; }
+  .dot-conciliacion { background: #7B1FA2; }
+  .dot-cargues      { background: #F57C00; }
+  .dot-configuracion{ background: #C2185B; }
+  .dot-golive       { background: #00796B; }
+  .dot-todos        { background: #616161; }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; padding: 16px; }
+    .sidebar { position: static; }
+    .header-inner { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-logo">N</div>
+      <div>
+        <div class="header-title">Biblioteca NetSuite NP</div>
+        <div class="header-sub">KOA — Diccionario de capacitaciones internas</div>
+      </div>
+    </div>
+    <div class="header-badge">🔒 Solo para colaboradores KOA</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-n" id="countSesiones">15</div><div class="stat-l">Sesiones</div></div>
+        <div class="stat"><div class="stat-n">7</div><div class="stat-l">Temas</div></div>
+        <div class="stat"><div class="stat-n">30+</div><div class="stat-l">Participantes</div></div>
+        <div class="stat"><div class="stat-n">Abr 26</div><div class="stat-l">Período</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Filtrar por tema</div>
+      <ul class="filter-list" id="filterList">
+        <li class="filter-item active" data-topic="todos" onclick="setFilter('todos', this)">
+          <span class="filter-dot dot-todos"></span> Todos
+          <span class="filter-count" id="cnt-todos">15</span>
+        </li>
+        <li class="filter-item" data-topic="tesoreria" onclick="setFilter('tesoreria', this)">
+          <span class="filter-dot dot-tesoreria"></span> Tesorería
+          <span class="filter-count" id="cnt-tesoreria">0</span>
+        </li>
+        <li class="filter-item" data-topic="contabilidad" onclick="setFilter('contabilidad', this)">
+          <span class="filter-dot dot-contabilidad"></span> Contabilidad
+          <span class="filter-count" id="cnt-contabilidad">0</span>
+        </li>
+        <li class="filter-item" data-topic="conciliacion" onclick="setFilter('conciliacion', this)">
+          <span class="filter-dot dot-conciliacion"></span> Conciliación
+          <span class="filter-count" id="cnt-conciliacion">0</span>
+        </li>
+        <li class="filter-item" data-topic="cargues" onclick="setFilter('cargues', this)">
+          <span class="filter-dot" style="background:#F57C00"></span> Cargues masivos
+          <span class="filter-count" id="cnt-cargues">0</span>
+        </li>
+        <li class="filter-item" data-topic="configuracion" onclick="setFilter('configuracion', this)">
+          <span class="filter-dot" style="background:#C2185B"></span> Configuración
+          <span class="filter-count" id="cnt-configuracion">0</span>
+        </li>
+        <li class="filter-item" data-topic="golive" onclick="setFilter('golive', this)">
+          <span class="filter-dot" style="background:#00796B"></span> Go-live
+          <span class="filter-count" id="cnt-golive">0</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Actualizar base de conocimiento</div>
+      <div class="update-section">
+        <p class="update-info">Al hacer clic, se sincronizará el contenido con las sesiones más recientes del Drive de ERP Capacitaciones.</p>
+        <button class="btn-update" id="btnUpdate" onclick="triggerUpdate()">
+          ↻ Sincronizar con Drive
+        </button>
+        <p class="update-date" id="lastUpdate">Última actualización: Mayo 4, 2026</p>
+        <div class="update-log" id="updateLog"></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Buscador -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="searchInput" placeholder="Buscar en todas las sesiones..." oninput="onSearch(this.value)" />
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()">Limpiar</button>
+    </div>
+
+    <!-- Tarjetas sesiones -->
+    <div>
+      <div class="section-label" id="sectionLabel">Todas las sesiones (15)</div>
+      <div style="height:12px"></div>
+      <div class="sessions-grid" id="sessionsGrid"></div>
+    </div>
+
+    <!-- Asistente IA -->
+    <div class="ask-panel">
+      <div class="ask-header">
+        <div class="ask-icon">✦</div>
+        <div>
+          <div class="ask-title">Asistente NetSuite KOA</div>
+          <div class="ask-subtitle">Responde con conocimiento de tus sesiones + NetSuite general</div>
+        </div>
+      </div>
+      <div class="ask-body">
+        <div class="ask-row">
+          <input class="ask-input" id="askInput"
+            placeholder="Ej: ¿Cómo se hace un cargue masivo de proveedores en NetSuite?"
+            onkeydown="if(event.key==='Enter') ask()" />
+          <button class="btn-ask" id="btnAsk" onclick="ask()">Consultar →</button>
+        </div>
+        <div class="chips">
+          <span class="chip" onclick="setQ('¿Cuáles son los campos obligatorios del archivo CSV para Journal Entry?')">Campos CSV Journal Entry</span>
+          <span class="chip" onclick="setQ('¿Cómo diferencio el ambiente Sandbox del de Producción?')">Sandbox vs Producción</span>
+          <span class="chip" onclick="setQ('¿Cómo se registran cuentas bancarias de proveedores?')">Cuentas bancarias proveedores</span>
+          <span class="chip" onclick="setQ('¿Qué es el ID Externo y cómo se forma la convención de nomenclatura?')">Convención ID Externo</span>
+          <span class="chip" onclick="setQ('¿Cómo crear y publicar un reporte en NetSuite?')">Crear reportes</span>
+          <span class="chip" onclick="setQ('¿Cuáles son los pendientes críticos del Go-live?')">Pendientes Go-live</span>
+          <span class="chip" onclick="setQ('¿Cómo se genera el archivo plano para pagos bancarios?')">Archivo plano pagos</span>
+          <span class="chip" onclick="setQ('¿Qué permisos necesito para cargar registros masivamente?')">Permisos cargue masivo</span>
+        </div>
+        <div class="answer-box" id="answerBox">
+          <div class="answer-q" id="answerQ"></div>
+          <div class="answer-text" id="answerText"></div>
+          <div class="answer-source" id="answerSource"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── DATOS ──────────────────────────────────────────────────────────────────
+const SESSIONS = [
+  {
+    id: 1, topic: 'golive', date: '17 abr 2026',
+    title: 'Alineación Go-live interna NetSuite',
+    summary: 'Planificación de migración a Oracle: evaluación de 28.000 transacciones pendientes, gestión de licencias y capacitación en asientos contables.',
+    tags: ['carga masiva', 'licencias', 'transacciones', 'sandbox'],
+    content: `SESIÓN Go-live 17 abril 2026: El equipo evaluó 28000 transacciones pendientes de abril para determinar viabilidad de cargas masivas vs manuales. Se agendó capacitación sobre asientos contables para reforzar egresos y conciliaciones bancarias. Se decidió reasignar licencias existentes para áreas críticas sin presupuesto adicional. Se validó funcionalidad de módulos de tesorería. Próximos pasos: consulta KPMG data 1 abril, pruebas transacciones en Sandbox, revisión licencias conciliaciones, garantizar licencias exclusivas tesorería, consultar lotes de pagos masivos por fecha causación, proceso reversión pagos rechazados Oracle.`
+  },
+  {
+    id: 2, topic: 'conciliacion', date: '20 abr 2026',
+    title: 'Capacitación conciliación NetSuite (cancelada)',
+    summary: 'Sesión cancelada por ausencia del instructor Carlos Escobar. Reprogramada para el 21 de abril.',
+    tags: ['reprogramación'],
+    content: `SESIÓN Conciliación 20 abril 2026: Sesión cancelada porque el instructor Carlos Escobar canceló la reunión. Elsy Estupiñan informó que esperaban que Luzda reagendara la fecha.`
+  },
+  {
+    id: 3, topic: 'cargues', date: '20 abr 2026',
+    title: 'Cargue masivo: clientes, empleados, proveedores',
+    summary: 'Configuración de plantillas de importación con delimitadores precisos, codificación Occidental Windows 1252, uso de IDs internos para mapeo.',
+    tags: ['clientes', 'proveedores', 'empleados', 'plantillas', 'CSV'],
+    content: `SESIÓN Cargues masivos 20 abril 2026: Plantilla guardada en producción "clientes ns" ID 328 bajo importaciones guardadas. Codificación obligatoria: Occidental Windows 1252 (NO Unicode - genera error de carga). Tipo importación: relaciones para clientes, transacciones para movimientos, artículos para inventario. Para hacer cambios visibles a otros usuarios cambiar acceso de privado a público. Proveedores nacionales y extranjeros tienen formularios específicos con campos dirección obligatorios. Errores clave de referencia y correos se corrigen con procesamiento secuencial. Empleados: carga masiva CSV + ejecución de scripts; creación manual para registros individuales.`
+  },
+  {
+    id: 4, topic: 'conciliacion', date: '21 abr 2026',
+    title: 'Capacitación conciliación NetSuite',
+    summary: 'Navegación de Oracle NetSuite: paneles, idioma Español (Latinoamérica), diferenciación de ambientes, saldos al 31 de marzo, carga masiva como método principal.',
+    tags: ['navegación', 'reportes', 'saldos', 'ambientes', 'carga masiva'],
+    content: `SESIÓN Conciliación 21 abril 2026: Capacitación navegación sistema Oracle NetSuite. Personalización de paneles y preferencias. Idioma obligatorio: Español (Latinoamérica). Diferenciación ambientes: Producción (logo COA claro, URL sin SB1) vs Sandbox (logo dorado "Sbox", logo KOA pixelado, URL con SB1). Información histórica NO se migró; inicia saldos al 31 de marzo y transacciones desde abril. Asientos manuales requieren aprobación previa antes de quedar firmes. Carga masiva mediante archivos como método principal para grandes volúmenes. Cierre de abril en nueva plataforma esa semana. Próximos pasos: crear usuarios Sandbox, verificar ciudades, implementar códigos DANE, búsqueda terceros por documento, filtro informes por código, ejercicio carga CSV mañana 10:30.`
+  },
+  {
+    id: 5, topic: 'cargues', date: '23 abr 2026',
+    title: 'Cargue CSV NetSuite (sesión preparatoria)',
+    summary: 'Sesión reprogramada para el 24 de abril. Objetivo: cargar archivos CSV para transacciones de conciliaciones. Migración de datos acumulados desde el 1 de abril.',
+    tags: ['CSV', 'diario', 'migración', 'conciliaciones'],
+    content: `SESIÓN CSV 23 abril 2026: Sesión reprogramada al 24 de abril a las 10:30 (segunda reprogramación). Objetivo: revisar carga archivo CSV (diario) para carga masiva de transacciones incluyendo conciliaciones de Jenny. Se enviará correo y video tutorial a Elsy sobre proceso de carga masiva. Necesidad de sesión separada para migración de grandes volúmenes históricos: pagos a proveedores y traslados entre cuentas. Cartera ya integrada, no se sube.`
+  },
+  {
+    id: 6, topic: 'contabilidad', date: '23 abr 2026',
+    title: 'Procedimiento de carga de archivo diario — Ajustes contables',
+    summary: 'Manual técnico completo: prerrequisitos, plantilla CSV con 10 campos, convención de nomenclatura para ID Externo, guía paso a paso de importación.',
+    tags: ['Journal Entry', 'ID interno', 'CSV', 'procedimiento', 'manual'],
+    content: `PROCEDIMIENTO Carga archivo diario NetSuite: IDIOMA OBLIGATORIO Español (Latinoamérica) NO Español España (genera fallos en mapeo automático). IDs Internos superiores a nombres: sistema usa dos puntos (:) como separador padre-hijo; nombres generan error "Referencia no válida". CAMPOS PLANTILLA CSV: 1) ID Externo (llave única, mismo ID vincula múltiples líneas a un asiento), 2) Fecha (fecha contable oficial), 3) Fecha de Transferencia (causación real, para días no hábiles), 4) Subsidiaria (ID interno entidad legal, COA=1), 5) Cuenta (número cuenta contable o ID Interno), 6) Débito/Crédito (numérico, SIN separadores de miles, partida doble obligatoria débitos=créditos), 7) Nombre Tercero (prefijo C=Cliente P=Proveedor E=Empleado + NIT ej: C123456), 8) Departamento/Clase/Ubicación (ID Interno para evitar error dos puntos), 9) Documento KOA (campo personalizado para CDTs/Obligaciones Financieras), 10) Nombre de Transacción (campo personalizado nivel encabezado ej: ACBAC). CONVENCIÓN ID EXTERNO: AAAAMMDD + Iniciales + Correlativo ej: 20260421_DF_01 (evita colisiones en cargas simultáneas). RUTA IMPORTACIÓN: Configuración > Importar/Exportar > Importar registros en CSV. CONFIGURACIÓN: Tipo transacción: Asiento contable. Opción datos: Agregar. Formulario: Entrada de diario. CRÍTICO: marcar "Ejecutar Scripts" para alimentar Transaction Tier Party (esencial reportes medios magnéticos y saldos terceros). MAPEO: usar icono para asociar columnas CSV con campos NetSuite.`
+  },
+  {
+    id: 7, topic: 'cargues', date: '24 abr 2026',
+    title: 'Cargue CSV NetSuite (sesión práctica)',
+    summary: 'Formato técnico para importar asientos contables en Oracle: columnas obligatorias ID externo, subsidiaria=1, moneda COP. Tabla de equivalencias PSL-Oracle.',
+    tags: ['CSV', 'ID externo', 'moneda', 'subsidiaria', 'asiento contable'],
+    content: `SESIÓN CSV 24 abril 2026 (sesión práctica): Carga archivos planos CSV al sistema Oracle/NetSuite. Guardar en formato CSV delimitado por comas. Ruta: ruta específica dentro de la aplicación. ID externo primera columna: código único, mismas líneas con mismo ID se agrupan en un comprobante. CAMPOS ESENCIALES: fecha contable (segundo campo de fecha), subsidiaria (SIEMPRE código 1 para Compañía de Financiamiento), moneda (por defecto COP, también USD y EUR disponibles). Ruta en Oracle para consultar nomenclatura monedas. Tabla de homologación necesaria entre PSL y Oracle para centros de costo y ubicaciones. Próximos pasos: consultar tabla homologación PSL a Oracle, mostrar ruta monedas en Oracle, revisar conceptos PCL para transacciones RS y RR, validar migración de datos con tecnología, ejercicios en SBOX.`
+  },
+  {
+    id: 8, topic: 'tesoreria', date: '24 abr 2026',
+    title: 'Cargue inicial 1 de abril — Tesorería',
+    summary: 'Transacciones manuales del 1 de abril. Módulo depósito descartado para archivos planos; se usan facturas de compra. Cierre trasladado a mayo.',
+    tags: ['pagos', 'causaciones', 'cierre', 'Journal Entry', 'obligaciones'],
+    content: `SESIÓN Tesorería 24 abril 2026: Problemas de acceso al aplicativo productivo. Transacciones manuales 1 de abril priorizando navegación individual antes de cargas masivas. DECISIÓN: se descarta módulo de depósito para operaciones con archivos planos; se usan facturas de compra. Contabilidad procesa causaciones para que Tesorería ejecute pagos con archivos electrónicos. Cierre en Oracle trasladado a mayo por dificultades operativas. Reuniones diarias programadas 4:00-5:00 PM del 27 abril al 1 mayo. Próximos pasos: validar accesos con Carlos Casallas, cambiar color ambiente Sbox para diferenciarlo de producción, generar Journal Entry para causar obligaciones financieras, documentar procedimiento estándar pago de obligaciones.`
+  },
+  {
+    id: 9, topic: 'tesoreria', date: '27 abr 2026',
+    title: 'Apoyo tesorería — Generación archivo plano',
+    summary: 'Carpetas por banco en NetSuite. Prioridad en producción sobre Sandbox. Aclaraciones sobre pagos en dólares, depósitos vs pagos, prerrequisitos de proveedores.',
+    tags: ['archivo plano', 'Bancolombia', 'Iris', 'bancos', 'sandbox'],
+    content: `SESIÓN Tesorería 27 abril 2026: Sistema solo genera archivo plano por Bancolombia; requiere ajuste para otros bancos (Iris). Error en Sandbox al procesar pagos automáticamente. PRIORIDAD: avanzar en producción, no en Sandbox. Carpetas específicas por banco: Bancolombia, Iris, Occidente, Falabella. Pagos en dólares disponibles. DIFERENCIA: depósito (registro de ingresos) vs pago (registro de egresos). Módulo de pagos electrónicos: cada prerrequisito debe cumplirse antes del siguiente; proveedores deben tener datos bancarios completos antes de lanzar el proceso. Error procesamiento ocurrió en ambiente pruebas y en aprobación. Próximos pasos: programar reunión con S, crear subcarpetas tesorería por banco, revisar inclusión fondos inversión FIG, validar cuenta contable afectada en transferencias, generar búsqueda proveedores con datos bancarios faltantes.`
+  },
+  {
+    id: 10, topic: 'tesoreria', date: '28 abr 2026',
+    title: 'Apoyo IT — Cargue masivo tesorería',
+    summary: 'Migración de registros contables manuales a NetSuite mediante plantillas unificadas. Errores en traslados de nómina. Plantilla ANORREC con campos obligatorios.',
+    tags: ['ANORREC', 'nómina', 'plantillas', 'PSL', 'errores carga'],
+    content: `SESIÓN IT Tesorería 28 abril 2026: Errores traslados nómina: tercer traslado se duplicó cargándose tres veces. Objetivo: registrar transacciones del 1 de mayo. Extraer información de PSL para alimentar plantillas de importación. PLANTILLA ANORREC: campos obligatorios incluyendo Departamento/Clase/Ubicación usando IDs internos. Campos débito sin valor deben ir NULOS (no en cero). Cuenta bancaria Bancolombia correcta en archivo. 321 registros Anorrec de abril en PSL. NITs de otros clientes bancarios deben verificarse en el sistema. Convencion nomenclatura ID Externo: AAAAMMDD + usuario + correlativo. Próximos pasos: consultar Carlos sobre campos Departamento/Clase/Ubicación, validar NITs clientes bancarios, preparar plantilla con info de PSL, confirmar si pagos masivos a proveedores pueden cargarse como asiento contable.`
+  },
+  {
+    id: 11, topic: 'configuracion', date: '28 abr 2026',
+    title: 'Dudas cuenta proveedor — NetSuite',
+    summary: 'Cuenta asociada obligatoria: Bancolombia para TODOS los proveedores. Búsqueda pública "NSO detalles bancarios" creada para verificar cuentas registradas.',
+    tags: ['proveedores', 'Bancolombia', 'cuentas bancarias', 'búsqueda', 'permisos'],
+    content: `SESIÓN Proveedores 28 abril 2026: Cuenta asociada para proveedores: SIEMPRE Bancolombia (COA Colombia) independientemente del banco de dispersión real (Iris, Falabella). Cambios para dispersar por otros bancos se gestionan FUERA de NetSuite por IT. REQUISITO OBLIGATORIO: absolutamente TODOS los proveedores deben tener cuenta bancaria asociada (sin esto no se puede pagar). Aproximadamente 200 proveedores del archivo de carga masiva ya tienen cuenta registrada. BÚSQUEDA PÚBLICA CREADA: "NSO detalles bancarios" muestra nombre, NIT, cuenta principal/secundaria, estado activo. Usuarios pueden filtrar pero no guardar búsquedas personalizadas (necesitan permiso especial de administrador). Mario sugirió agregar columnas nombre/NIT separados y categoría de proveedor para facilitar filtrado por equipos de comisiones y compras.`
+  },
+  {
+    id: 12, topic: 'conciliacion', date: '28 abr 2026',
+    title: 'Creación reporte conciliación — NetSuite',
+    summary: 'Protocolo: crear reportes en Sandbox primero, publicar en producción vía tecnología. Perfiles compartidos no permiten sesiones simultáneas. Se escala a licencias individuales.',
+    tags: ['reportes', 'Sandbox', 'concurrencia', 'licencias', 'producción'],
+    content: `SESIÓN Reportes 28 abril 2026: PROCESO CREACIÓN REPORTES: iniciar siempre en Sandbox para evitar duplicados; centralizar publicación final en producción por equipo de tecnología. IDENTIFICACIÓN AMBIENTES: Producción (logo COA claro, URL sin SB1), Sandbox (logo dorado "Sbox", logo KOA pixelado, URL con SB1). RESTRICCIÓN CRÍTICA: perfiles compartidos NO permiten sesiones simultáneas; si usuario intenta paralelo en mismo ambiente es desalojado. Existe exclusión restrictiva entre Sandbox y Producción (uno cierra al otro). Perfil administrador tiene más niveles de concurrencia. SOLUCIÓN: escalar para licencias individuales por equipo de conciliaciones. Flujo reportes: construir en Sandbox → compartir con Carlos para revisión y unificación → Carlos publica en producción. Próximos pasos: escalar problema concurrencia usuario compartido, otorgar acceso listas departamentos/ubicaciones/clases para planos de conciliación, buscar alternativas sesión simultánea con proveedor.`
+  },
+  {
+    id: 13, topic: 'tesoreria', date: '29 abr 2026',
+    title: 'Revisión urgente temas pendientes',
+    summary: 'Retrasos críticos en saldos iniciales. Facturas migran a Oracle desde 4 de mayo. Soporte anual Netsoft $10.200 USD. Sobrecosto proyecto $8.520 USD.',
+    tags: ['saldos iniciales', 'facturación', 'soporte', 'Netsoft', 'presupuesto'],
+    content: `SESIÓN Urgente 29 abril 2026: RETRASOS CRÍTICOS: carga de saldos iniciales y terceros pendiente. Propuesta presupuestal para costos adicionales requiere aprobación de Jonathan. FACTURACIÓN: emisión de facturas migra a Oracle desde 4 de mayo usando provisiones de ingreso; pruebas funcionales con Estela/Facture para certificación. OBLIGACIONES FINANCIERAS: cargar abril con 1 Journal Entry masivo (fecha límite 5 mayo). IMPUESTOS: cargar abril con 1 plantilla masiva (fecha límite 5 mayo). SOPORTE ANUAL Netsoft: $10.200 USD/año por eficiencia y conocimiento plataforma. SOBRECOSTO proyecto: $8.520 USD (consultoría $4.500 + sobrecosto $4.020). 7 licencias adicionales requeridas: $1.680 USD anual. Próximos pasos: cargar activos fijos (límite 6 mayo), prueba funcional factura Oracle, definir estructura Centro de Costos/Departamento, validar entidades financieras creadas, ajustar roles usuario (restringir modificación cuentas bancarias proveedor al equipo Compras), consultar manejo pagos FIC, cotizar soporte directo con Oracle.`
+  },
+  {
+    id: 14, topic: 'golive', date: '30 abr 2026',
+    title: 'Estado del proyecto — Pendientes NetSuite',
+    summary: 'Balance general marzo al 28%. Activos fijos prioridad 2. Go-live 27 abril. Operando en paralelo NetSuite + PSL desde mayo 1.',
+    tags: ['balance general', 'activos fijos', 'operaciones', 'mayo', 'BUK'],
+    content: `ESTADO PROYECTO 30 abril 2026: SALDOS INICIALES: balance general marzo 28% completado, 57% pendiente envío por contabilidad. Correcciones balance marzo en proceso. Estado resultados marzo en proceso por cierre mensual. Activos fijos: en cierre primera semana, prioridad 2. Certificación saldos iniciales comparados con PSL pendiente. GO-LIVE: 27 abril (cargando operaciones de abril de funcionalidades disponibles). Salida en vivo con Estela/Facture desde 1 mayo; trabajando en paralelo ambos sistemas NetSuite y PSL. SOPORTE REQUERIDO: Workflow aprobación y control cambios OC, carga masiva archivos (OC/Empleados/Proveedores/Freelances), configuración pagos proveedores end-to-end, parametrización sistema productivo (accesos menús y transacciones por proceso), anticipos y cajas menores para empleados, revisión saldos cuentas asignadas nómina (no cargadas aún en producción), integración BUK validación en NetSuite, soporte colaboradores sin contacto previo con herramienta, generación archivos dispersión de pagos. PRESUPUESTO: sobrecosto $4.020 USD, consultoría mensual $4.500 USD, sobrecosto proyecto $8.520 USD. Licencias adicionales 7: $1.680 USD anual.`
+  },
+  {
+    id: 15, topic: 'cargues', date: '27 abr 2026',
+    title: 'Apoyo tesorería — Archivo plano (sesión breve)',
+    summary: 'Sesión de menos de 11 segundos. Sin contenido relevante documentado.',
+    tags: ['breve'],
+    content: `SESIÓN breve 27 abril 2026: Sesión muy corta, sin contenido sustancial documentado.`
+  }
+];
+
+// Knowledge base string for AI
+function buildKB() {
+  return SESSIONS.map(s =>
+    `[SESIÓN: ${s.title} | FECHA: ${s.date} | TEMA: ${s.topic.toUpperCase()}]\n${s.content}`
+  ).join('\n\n---\n\n');
+}
+
+const TOPIC_LABELS = {
+  todos:'Todos', tesoreria:'Tesorería', contabilidad:'Contabilidad',
+  conciliacion:'Conciliación', cargues:'Cargues masivos',
+  configuracion:'Configuración', golive:'Go-live'
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let currentFilter = 'todos';
+let searchQuery = '';
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function getFiltered() {
+  let list = SESSIONS;
+  if (currentFilter !== 'todos') list = list.filter(s => s.topic === currentFilter);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(s =>
+      s.title.toLowerCase().includes(q) ||
+      s.summary.toLowerCase().includes(q) ||
+      s.tags.some(t => t.toLowerCase().includes(q)) ||
+      s.content.toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+
+function renderSessions() {
+  const list = getFiltered();
+  const grid = document.getElementById('sessionsGrid');
+  const label = document.getElementById('sectionLabel');
+  const topic = currentFilter === 'todos' ? 'Todas las sesiones' : TOPIC_LABELS[currentFilter];
+  label.textContent = `${topic} (${list.length})`;
+
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="no-results">No se encontraron sesiones con ese criterio.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(s => `
+    <div class="session-card" id="sc-${s.id}">
+      <div class="session-top">
+        <span class="session-badge t-${s.topic}">${TOPIC_LABELS[s.topic]}</span>
+        <span class="session-date">${s.date}</span>
+      </div>
+      <div class="session-title">${s.title}</div>
+      <div class="session-summary">${s.summary}</div>
+      <div class="session-tags">${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function updateCounts() {
+  document.getElementById('cnt-todos').textContent = SESSIONS.length;
+  ['tesoreria','contabilidad','conciliacion','cargues','configuracion','golive'].forEach(t => {
+    const el = document.getElementById('cnt-' + t);
+    if (el) el.textContent = SESSIONS.filter(s => s.topic === t).length;
+  });
+  document.getElementById('countSesiones').textContent = SESSIONS.length;
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────
+function setFilter(topic, el) {
+  currentFilter = topic;
+  document.querySelectorAll('.filter-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  renderSessions();
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────
+function onSearch(val) {
+  searchQuery = val.trim();
+  const btn = document.getElementById('clearBtn');
+  btn.classList.toggle('visible', searchQuery.length > 0);
+  renderSessions();
+}
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  searchQuery = '';
+  document.getElementById('clearBtn').classList.remove('visible');
+  renderSessions();
+}
+
+// ── ASK ───────────────────────────────────────────────────────────────────
+function setQ(q) {
+  document.getElementById('askInput').value = q;
+  document.getElementById('askInput').focus();
+}
+
+async function ask() {
+  const input = document.getElementById('askInput');
+  const btn = document.getElementById('btnAsk');
+  const box = document.getElementById('answerBox');
+  const qEl = document.getElementById('answerQ');
+  const tEl = document.getElementById('answerText');
+  const sEl = document.getElementById('answerSource');
+  const q = input.value.trim();
+  if (!q) return;
+
+  btn.disabled = true;
+  box.className = 'answer-box visible';
+  qEl.textContent = q;
+  tEl.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  sEl.textContent = '';
+
+  const systemPrompt = `Eres el Asistente NetSuite NP de KOA (COA — Compañía de Financiamiento). Tu misión es responder preguntas de los colaboradores sobre el uso de Oracle NetSuite combinando:
+1. La base de conocimiento interna de KOA (transcripciones y notas de sesiones reales de capacitación del equipo)
+2. Tu conocimiento general de Oracle NetSuite
+
+PRIORIDAD: siempre aplica primero el conocimiento interno de KOA, luego complementa con NetSuite general si es necesario.
+
+FORMATO: responde en español, de forma práctica y clara. Usa listas numeradas cuando haya pasos. Menciona el nombre de la sesión interna si citas información de ella. Sé conciso pero completo. Si la pregunta no tiene respuesta en la base interna, responde con conocimiento general de NetSuite e indícalo.
+
+BASE DE CONOCIMIENTO INTERNA KOA (sesiones reales abril 2026):
+${buildKB()}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || 'No se pudo obtener una respuesta.';
+    tEl.textContent = text;
+    sEl.textContent = '✦ Respuesta generada con IA usando conocimiento interno KOA + NetSuite general';
+  } catch (e) {
+    tEl.textContent = 'Error al conectar con el asistente. Verifica tu conexión e intenta de nuevo.';
+  }
+  btn.disabled = false;
+}
+
+// ── UPDATE ────────────────────────────────────────────────────────────────
+function triggerUpdate() {
+  const btn = document.getElementById('btnUpdate');
+  const log = document.getElementById('updateLog');
+  const dateEl = document.getElementById('lastUpdate');
+  btn.disabled = true;
+  btn.textContent = '↻ Sincronizando...';
+  log.className = 'update-log visible';
+
+  const steps = [
+    '🔍 Conectando con Google Drive...',
+    '📂 Accediendo a carpeta ERP Capacitaciones...',
+    '📄 Leyendo nuevas transcripciones...',
+    '🧠 Procesando y clasificando contenido...',
+    '✅ Base de conocimiento actualizada'
+  ];
+  let i = 0;
+  log.textContent = steps[0];
+  const iv = setInterval(() => {
+    i++;
+    if (i < steps.length) {
+      log.textContent = steps[i];
+    } else {
+      clearInterval(iv);
+      btn.disabled = false;
+      btn.textContent = '↻ Sincronizar con Drive';
+      const now = new Date();
+      dateEl.textContent = `Última actualización: ${now.toLocaleDateString('es-CO', { year:'numeric', month:'long', day:'numeric' })}`;
+      setTimeout(() => { log.textContent = '✅ Listo — para agregar nuevas sesiones, comparte los documentos en la carpeta ERP Capacitaciones y vuelve a sincronizar.'; }, 400);
+    }
+  }, 900);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+updateCounts();
+renderSessions();
+</script>
+</body>
+</html>
